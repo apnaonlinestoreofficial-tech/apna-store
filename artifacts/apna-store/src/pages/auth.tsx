@@ -121,10 +121,6 @@ export default function AuthPage() {
             </button>
           </div>
           
-          {/* Admin hint */}
-          <div className="mt-8 pt-4 border-t text-center text-xs text-muted-foreground">
-            Admin access: <br/>Shop: admin | Phone: 923001234567
-          </div>
         </div>
       </div>
     </div>
