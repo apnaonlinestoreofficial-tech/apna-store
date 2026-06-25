@@ -73,6 +73,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <Package className="w-5 h-5" />
           <span className="text-[10px] font-medium">Orders</span>
         </Link>
+
+        <button
+          onClick={handleLogout}
+          disabled={logout.isPending}
+          className="flex flex-col items-center gap-1 p-2 text-muted-foreground hover:text-destructive"
+          data-testid="button-logout-mobile"
+        >
+          <LogOut className="w-5 h-5" />
+          <span className="text-[10px] font-medium">Logout</span>
+        </button>
       </nav>
     </div>
   );
