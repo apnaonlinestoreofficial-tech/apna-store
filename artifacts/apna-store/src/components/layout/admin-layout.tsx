@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, ShoppingBag, PackageOpen, Users, LogOut, Store } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, PackageOpen, Users, LogOut, Store, ShoppingBasket } from "lucide-react";
 import { useLogout } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetMeQueryKey } from "@workspace/api-client-react";
@@ -23,6 +23,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     { href: "/admin/orders", icon: PackageOpen, label: "Orders" },
     { href: "/admin/products", icon: ShoppingBag, label: "Products" },
     { href: "/admin/customers", icon: Users, label: "Customers" },
+    { href: "/admin/purchase-list", icon: ShoppingBasket, label: "خریداری" },
   ];
 
   return (

@@ -15,6 +15,7 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminOrders from "@/pages/admin/orders";
 import AdminProducts from "@/pages/admin/products";
 import AdminCustomers from "@/pages/admin/customers";
+import AdminPurchaseList from "@/pages/admin/purchase-list";
 
 import NotFound from "@/pages/not-found";
 
@@ -77,6 +78,9 @@ function Router() {
       </Route>
       <Route path="/admin/customers">
         <ProtectedRoute component={AdminCustomers} adminOnly />
+      </Route>
+      <Route path="/admin/purchase-list">
+        <ProtectedRoute component={AdminPurchaseList} adminOnly />
       </Route>
 
       <Route component={NotFound} />
