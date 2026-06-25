@@ -14,6 +14,33 @@ const ADMIN_SHOP = "admin";
 
 const router: IRouter = Router();
 
+router.post("/auth/admin-login", async (req, res): Promise<void> => {
+  const { username, password } = req.body ?? {};
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (!adminPassword) {
+    res.status(503).json({ error: "Admin password not configured. Please set ADMIN_PASSWORD in environment secrets." });
+    return;
+  }
+
+  if (!username || !password || username.trim() !== ADMIN_SHOP || password !== adminPassword) {
+    res.status(401).json({ error: "Invalid admin credentials" });
+    return;
+  }
+
+  const adminCustomer = {
+    id: 0,
+    shopName: ADMIN_SHOP,
+    phone: ADMIN_PHONE,
+    createdAt: new Date().toISOString(),
+  };
+  (req.session as any).customerId = 0;
+  (req.session as any).isAdmin = true;
+  (req.session as any).shopName = ADMIN_SHOP;
+  (req.session as any).phone = ADMIN_PHONE;
+  res.json(LoginResponse.parse({ customer: adminCustomer }));
+});
+
 router.post("/auth/login", async (req, res): Promise<void> => {
   const parsed = LoginBody.safeParse(req.body);
   if (!parsed.success) {
@@ -23,17 +50,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   const { shopName, phone } = parsed.data;
 
   if (phone === ADMIN_PHONE && shopName === ADMIN_SHOP) {
-    const adminCustomer = {
-      id: 0,
-      shopName: ADMIN_SHOP,
-      phone: ADMIN_PHONE,
-      createdAt: new Date().toISOString(),
-    };
-    (req.session as any).customerId = 0;
-    (req.session as any).isAdmin = true;
-    (req.session as any).shopName = ADMIN_SHOP;
-    (req.session as any).phone = ADMIN_PHONE;
-    res.json(LoginResponse.parse({ customer: adminCustomer }));
+    res.status(401).json({ error: "Invalid shop name or phone number" });
     return;
   }
 
