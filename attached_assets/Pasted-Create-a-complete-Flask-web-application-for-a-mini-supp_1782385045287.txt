@@ -1,0 +1,94 @@
+Create a complete Flask web application for a mini supply store called "Apna Online Store" with the following features:
+
+STRUCTURE:
+- Single file app.py with all routes
+- SQLite database (supply.db)
+- Templates folder with HTML files
+- Static folder for uploads
+- All in one project
+
+FEATURES:
+
+1. CUSTOMER SYSTEM:
+   - Login page with shop_name and phone number (no email required)
+   - Session-based authentication
+   - Simple Urdu-friendly interface
+   - Mobile responsive design
+
+2. PRODUCT CATALOG:
+   - Display all products with images, name, price, category
+   - Search functionality
+   - Add to cart system
+   - Cart stored in session
+   - Quantity adjustment (+/-)
+   - Remove items from cart
+
+3. ORDER SYSTEM:
+   - Place order with cart items
+   - Auto-calculate total price
+   - Delivery date (next day)
+   - Orders saved to database
+   - Order status tracking (pending → purchased → delivered)
+   - My Orders page with timeline view
+   - Download invoice as image
+   - Cancel pending orders
+
+4. ADMIN PANEL (/admin):
+   - Dashboard with statistics:
+     * Today's total sales
+     * Pending orders count
+     * Total customers
+     * Purchase list (aggregated items from all pending orders)
+   - Product management:
+     * Add new product (name, price, category, image upload)
+     * Edit products
+     * Delete products
+     * Toggle in/out of stock
+   - Orders management:
+     * View all orders
+     * Filter by status
+     * Update order status
+     * Send WhatsApp notification to customer
+     * Print packing list
+     * Delete orders
+   - Customers list:
+     * View all registered customers
+     * Call/WhatsApp buttons
+
+5. WHATSAPP INTEGRATION:
+   - Auto-generate WhatsApp messages for orders
+   - Send order confirmations
+   - Send status updates
+   - Pakistan phone format (92)
+
+6. DATABASE TABLES:
+   - customers: id, shop_name, phone, created_at
+   - products: id, name, price, category, image_path, available, created_at
+   - orders: id, shop_name, phone, items (JSON), total, delivery_date, status, order_date
+
+7. DESIGN:
+   - Use Tailwind CSS (CDN)
+   - Use Alpine.js for interactivity (CDN)
+   - Mobile-first responsive design
+   - Urdu/English mixed text
+   - Simple, clean interface
+   - Shopping cart fixed at bottom on mobile
+
+8. SECURITY:
+   - Session management
+   - Phone number validation
+   - Prevent duplicate shop names/phones
+   - Auto-delete orders older than 7 days
+
+FILES TO CREATE:
+- app.py (main application)
+- requirements.txt (Flask, Werkzeug, Pillow)
+- templates/login.html
+- templates/shop.html
+- templates/my_orders.html
+- templates/admin/dashboard.html
+- static/uploads/ (folder for images)
+
+PORT: Run on port 5000
+
+Make it production-ready and fully functional!
