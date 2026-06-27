@@ -11,6 +11,7 @@ import CartPage from "@/pages/cart";
 import OrdersPage from "@/pages/orders";
 import OrderDetailPage from "@/pages/order-detail";
 
+import AdminLoginPage from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminOrders from "@/pages/admin/orders";
 import AdminProducts from "@/pages/admin/products";
@@ -51,7 +52,16 @@ function Router() {
           <AuthPage />
         )}
       </Route>
-      
+
+      {/* Admin Login — separate hidden page */}
+      <Route path="/admin-login">
+        {session?.authenticated && session.isAdmin ? (
+          <Redirect to="/admin" />
+        ) : (
+          <AdminLoginPage />
+        )}
+      </Route>
+
       {/* Customer Routes */}
       <Route path="/shop">
         <ProtectedRoute component={ShopPage} />
