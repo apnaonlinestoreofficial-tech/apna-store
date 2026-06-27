@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { customFetch } from "@workspace/api-client-react";
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
@@ -26,7 +25,8 @@ export default function AdminLoginPage() {
 
     setIsLoading(true);
     try {
-      const res = await customFetch("/api/auth/admin-login", {
+      const res = await fetch("/api/auth/admin-login", {
+        credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
