@@ -9,6 +9,7 @@
 export * from './adminStats';
 export * from './authResult';
 export * from './customer';
+export * from './errorEnvelope';
 export * from './getOrdersParams';
 export * from './getOrdersStatus';
 export * from './getProductsParams';
@@ -26,3 +27,5 @@ export * from './productUpdate';
 export * from './purchaseListItem';
 export * from './registerInput';
 export * from './sessionUser';
+export * from './uploadUrlRequest';
+export * from './uploadUrlResponse';

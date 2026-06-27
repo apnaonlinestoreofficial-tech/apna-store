@@ -5,40 +5,71 @@ import { formatPKR } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Search, Pencil, Trash2, Image as ImageIcon } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Image as ImageIcon, Upload, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { useUpload } from "@workspace/object-storage-web";
 
 export default function AdminProducts() {
   const [search, setSearch] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  
-  // Form State
+
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("");
   const [imagePath, setImagePath] = useState("");
+  const [imagePreview, setImagePreview] = useState("");
 
   const { data: products, isLoading } = useGetProducts({ search: search || undefined }, { query: { queryKey: getGetProductsQueryKey({ search: search || undefined }) }});
-  
+
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
   const toggleAvail = useToggleProductAvailability();
-  
+
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
+  const { uploadFile, isUploading, progress } = useUpload({
+    getUploadUrl: async (file) => {
+      const res = await fetch("/api/storage/uploads/request-url", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }),
+      });
+      const data = await res.json();
+      return { uploadURL: data.uploadURL, objectPath: data.objectPath };
+    },
+    onSuccess: ({ objectPath }) => {
+      const servingUrl = `/api/storage${objectPath}`;
+      setImagePath(servingUrl);
+      setImagePreview(servingUrl);
+      toast({ title: "Image uploaded!" });
+    },
+    onError: () => {
+      toast({ title: "Upload failed", description: "دوبارہ کوشش کریں", variant: "destructive" });
+    },
+  });
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "صرف image files", variant: "destructive" });
+      return;
+    }
+    const preview = URL.createObjectURL(file);
+    setImagePreview(preview);
+    uploadFile(file);
+  };
+
   const resetForm = () => {
-    setName("");
-    setPrice("");
-    setCategory("");
-    setImagePath("");
-    setEditingId(null);
-    setIsFormOpen(false);
+    setName(""); setPrice(""); setCategory(""); setImagePath(""); setImagePreview("");
+    setEditingId(null); setIsFormOpen(false);
   };
 
   const handleEdit = (product: any) => {
@@ -46,18 +77,18 @@ export default function AdminProducts() {
     setPrice(product.price.toString());
     setCategory(product.category);
     setImagePath(product.imagePath || "");
+    setImagePreview(product.imagePath || "");
     setEditingId(product.id);
     setIsFormOpen(true);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const data = {
-      name,
-      price: Number(price),
-      category,
-      imagePath: imagePath || undefined
-    };
+    if (isUploading) {
+      toast({ title: "Image upload جاری ہے", description: "مکمل ہونے کا انتظار کریں" });
+      return;
+    }
+    const data = { name, price: Number(price), category, imagePath: imagePath || undefined };
 
     if (editingId) {
       updateProduct.mutate({ id: editingId, data }, {
@@ -114,8 +145,8 @@ export default function AdminProducts() {
 
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search catalog..." 
+          <Input
+            placeholder="Search catalog..."
             className="pl-9 bg-card"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -137,6 +168,8 @@ export default function AdminProducts() {
               <tbody className="divide-y">
                 {isLoading ? (
                   <tr><td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">Loading...</td></tr>
+                ) : products?.length === 0 ? (
+                  <tr><td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">کوئی product نہیں — Add Product کریں</td></tr>
                 ) : products?.map((p) => (
                   <tr key={p.id} className="hover:bg-muted/20">
                     <td className="px-4 py-3">
@@ -154,10 +187,7 @@ export default function AdminProducts() {
                     </td>
                     <td className="px-4 py-3 font-bold text-primary">{formatPKR(p.price)}</td>
                     <td className="px-4 py-3 text-center">
-                      <Switch 
-                        checked={p.available} 
-                        onCheckedChange={() => handleToggle(p.id)} 
-                      />
+                      <Switch checked={p.available} onCheckedChange={() => handleToggle(p.id)} />
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-2">
@@ -182,10 +212,10 @@ export default function AdminProducts() {
           <DialogHeader>
             <DialogTitle>{editingId ? "Edit Product" : "Add Product"}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSave} className="space-y-4 pt-4">
+          <form onSubmit={handleSave} className="space-y-4 pt-2">
             <div className="space-y-2">
               <Label>Product Name</Label>
-              <Input required value={name} onChange={e => setName(e.target.value)} />
+              <Input required value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Basmati Rice 5kg" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -194,16 +224,61 @@ export default function AdminProducts() {
               </div>
               <div className="space-y-2">
                 <Label>Category</Label>
-                <Input required value={category} onChange={e => setCategory(e.target.value)} />
+                <Input required value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Grains" />
               </div>
             </div>
+
+            {/* Image Upload Section */}
             <div className="space-y-2">
-              <Label>Image URL (Optional)</Label>
-              <Input value={imagePath} onChange={e => setImagePath(e.target.value)} placeholder="https://..." />
+              <Label>Product Image</Label>
+              <div className="flex gap-3 items-start">
+                {/* Preview */}
+                <div className="w-20 h-20 rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center bg-muted/20 shrink-0 overflow-hidden">
+                  {imagePreview ? (
+                    <img src={imagePreview} alt="" className="w-full h-full object-contain p-1" />
+                  ) : (
+                    <ImageIcon className="w-6 h-6 text-muted-foreground/40" />
+                  )}
+                </div>
+                <div className="flex-1 space-y-2">
+                  {/* Upload from phone/laptop */}
+                  <label className={`flex items-center gap-2 px-3 py-2 rounded-md border text-sm font-medium cursor-pointer transition-colors ${isUploading ? "opacity-50 cursor-not-allowed" : "hover:bg-muted/50 border-primary/40 text-primary"}`}>
+                    <Upload size={14} />
+                    {isUploading ? `Uploading... ${progress}%` : "فون/لیپ ٹاپ سے Upload"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={isUploading}
+                      onChange={handleFileChange}
+                    />
+                  </label>
+                  {/* URL option */}
+                  <Input
+                    value={imagePath.startsWith("/api/storage") ? "" : imagePath}
+                    onChange={e => { setImagePath(e.target.value); setImagePreview(e.target.value); }}
+                    placeholder="یا image URL paste کریں"
+                    className="text-xs"
+                    disabled={isUploading}
+                  />
+                  {imagePath && (
+                    <button type="button" onClick={() => { setImagePath(""); setImagePreview(""); }}
+                      className="text-xs text-destructive flex items-center gap-1 hover:underline">
+                      <X size={12} /> Remove image
+                    </button>
+                  )}
+                </div>
+              </div>
+              {isUploading && (
+                <div className="w-full bg-muted rounded-full h-1.5">
+                  <div className="bg-primary h-1.5 rounded-full transition-all" style={{ width: `${progress}%` }} />
+                </div>
+              )}
             </div>
-            <div className="pt-4 flex justify-end gap-2">
+
+            <div className="pt-2 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={resetForm}>Cancel</Button>
-              <Button type="submit" disabled={createProduct.isPending || updateProduct.isPending}>
+              <Button type="submit" disabled={createProduct.isPending || updateProduct.isPending || isUploading}>
                 {editingId ? "Save Changes" : "Create Product"}
               </Button>
             </div>
